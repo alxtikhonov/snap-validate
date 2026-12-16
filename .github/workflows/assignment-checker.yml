@@ -1,0 +1,42 @@
+name: Assignment check
+
+# Closes pull requests from contributors who aren't assigned to the issue they
+# work on (see CONTRIBUTING.md, "Working on an Issue"). Maintainers,
+# collaborators, bots and small Markdown-only fixes are skipped. The logic is in
+# .github/scripts/check-assignment.js.
+#
+# pull_request_target is used so the check can comment on and close pull
+# requests from forks. It runs with write access, so it must never check out or
+# run the pull request's code: the checkout below is this repository's own
+# default branch, and only the script folder.
+
+on:
+  pull_request_target:
+    types: [opened, reopened]
+
+permissions:
+  contents: read
+  issues: read
+  pull-requests: write
+
+concurrency:
+  group: assignment-check-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    if: github.repository == 'aniru-dh21/snap-validate'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the check script (default branch only)
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+
+      - name: Check the author is assigned
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const run = require(`${process.env.GITHUB_WORKSPACE}/.github/scripts/check-assignment.js`);
+            await run({ github, context, core });

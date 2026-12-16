@@ -24,7 +24,9 @@ To avoid two people spending time on the same fix, please **get assigned before 
 
 If more than one pull request is opened for the same issue, the one from the assigned contributor is reviewed first. Others may be closed. Please don't take it personally; it's only to keep things fair.
 
-**You don't need to be assigned for:** typo fixes, broken links and other one-line documentation fixes. Open the pull request directly.
+**This is checked automatically.** When you open a pull request, a bot checks that you're assigned to every issue it closes (the `Closes #12` line in the description). If you aren't, it explains why in a comment, adds the `needs-assignment` label and closes the pull request. Once you're assigned, reply on the pull request and a maintainer will reopen it; you don't need to open a new one. Maintainers, bots and small Markdown-only fixes (6 changed lines or fewer) aren't checked.
+
+**You don't need to be assigned for:** typo fixes, broken links and other one-line documentation fixes. Open the pull request directly. If the bot closes it anyway, reply on the pull request and a maintainer will reopen it.
 
 **Want to propose something new?** Open an issue first and wait for a reply before writing code, so we can agree on the approach.
 
