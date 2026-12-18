@@ -911,12 +911,48 @@ describe('Snap Validate Tests', () => {
       );
     });
 
-    test.each([new Date('nonsense'), null, '2026-12-10'])(
+    test.each(['not a date', '2026-13-01', '2026-02-30'])(
+      'should give Invalid expiry date when now is %p',
+      (badNow) => {
+        expect(check('12/28', { now: badNow }).errors).toEqual([
+          'Invalid expiry date'
+        ]);
+      }
+    );
+
+    test.each([new Date('nonsense'), null])(
       'should not pass when now is %p',
       (badNow) => {
         expect(check('12/28', { now: badNow }).isValid).toBe(false);
       }
     );
+
+    test('should accept a Date, a YYYY-MM-DD string, an ISO string and a timestamp equally', () => {
+      const date = new Date(2026, 11, 10);
+      for (const now of [
+        date,
+        '2026-12-10',
+        '2026-12-10T12:00:00',
+        date.getTime()
+      ]) {
+        expect(check('12/28', { now }).errors).toEqual([]);
+        expect(check('11/26', { now }).errors).toEqual(['Card has expired']);
+      }
+    });
+
+    test('should read a date-only now as a calendar date in western time zones', () => {
+      const originalTz = process.env.TZ;
+      process.env.TZ = 'America/Los_Angeles';
+      try {
+        expect(check('11/26', { now: '2026-12-01' }).errors).toEqual([
+          'Card has expired'
+        ]);
+        expect(check('12/26', { now: '2026-12-01' }).isValid).toBe(true);
+      } finally {
+        if (originalTz === undefined) delete process.env.TZ;
+        else process.env.TZ = originalTz;
+      }
+    });
 
     test('should use the current date, read on each validate()', () => {
       jest.useFakeTimers({ now: new Date(2028, 11, 31) });
