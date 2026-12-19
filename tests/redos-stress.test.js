@@ -82,6 +82,10 @@ const cases = [
     'cardExpiry: long spaces then x',
     () => validators.cardExpiry('12/28' + ' '.repeat(N - 5) + 'x')
   ],
+  [
+    'cardExpiry: long now string',
+    () => validators.cardExpiry('12/28', { now: '2'.repeat(N) })
+  ],
   ['cvv: long digits then x', () => validators.cvv('1'.repeat(N) + 'x')],
   ['zipCode uk: long letters', () => validators.zipCode('A'.repeat(N), 'uk')],
   [
